@@ -380,3 +380,74 @@ class AlertsResponse(BaseModel):
     drivers: list[AlertDriver]
     summary_message: str
     alerts: list[AlertItem]
+
+
+class WhatIfAdjustment(BaseModel):
+    type: Literal[
+        "new_emi",
+        "income_change",
+        "spending_reduction",
+        "one_time_expense",
+        "move_payment",
+        "cancel_payment",
+    ]
+    label: str | None = Field(default=None, max_length=100)
+    amount_paise: int | None = None
+    delta_paise: int | None = None
+    day_of_month: int | None = Field(default=None, ge=1, le=31)
+    tenure_months: int | None = Field(default=None, ge=1, le=360)
+    daily_reduction_paise: int | None = Field(default=None, ge=0)
+    total_reduction_paise: int | None = Field(default=None, ge=0)
+    start_day: int | None = Field(default=None, ge=1, le=90)
+    end_day: int | None = Field(default=None, ge=1, le=90)
+    date: str | None = None
+    day_index: int | None = Field(default=None, ge=1, le=90)
+    rule_id: int | None = None
+    new_date: str | None = None
+    new_day_index: int | None = Field(default=None, ge=1, le=90)
+
+
+class WhatIfRequest(BaseModel):
+    scenario_name: str = Field(default="What-If Scenario", max_length=100)
+    horizon_days: int = Field(default=30, ge=1, le=90)
+    as_of_date: str | None = None
+    start_date: str | None = None
+    adjustments: list[WhatIfAdjustment] = Field(min_length=1, max_length=10)
+
+
+class WhatIfAlertSubset(BaseModel):
+    has_alert: bool
+    severity: Literal["ok", "range_warning", "breach", "negative"]
+    safety_limit_paise: int
+    first_breach_date: str | None
+    first_breach_day_index: int | None
+    first_breach_balance_paise: int | None
+    first_range_breach_date: str | None
+    lowest_balance_paise: int
+    lowest_balance_date: str | None
+    lowest_balance_day_index: int | None
+    shortfall_below_limit_paise: int
+    drivers: list[AlertDriver]
+    summary_message: str
+    alerts: list[AlertItem]
+
+
+class WhatIfResponse(BaseModel):
+    scenario_name: str
+    as_of_date: str
+    start_date: str
+    horizon_days: int
+    method_used: str
+    safety_limit_paise: int
+    mutated_database: bool
+    applied_notes: list[str]
+    baseline_ending_balance_paise: int
+    scenario_ending_balance_paise: int
+    ending_delta_paise: int
+    baseline_lowest_balance_paise: int
+    scenario_lowest_balance_paise: int
+    lowest_delta_paise: int
+    baseline_alerts: WhatIfAlertSubset
+    scenario_alerts: WhatIfAlertSubset
+    baseline_days: list[ForecastDayResponse]
+    scenario_days: list[ForecastDayResponse]
