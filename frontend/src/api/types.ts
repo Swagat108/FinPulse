@@ -247,7 +247,7 @@ export interface ForecastResponse {
   opening_balance_paise: number;
   safety_limit_paise: number;
   method_used: string;
-  fallback_reason: string | None;
+  fallback_reason: string | null;
   fit_seconds: number;
   variable_history_days: number;
   range_basis: string;
