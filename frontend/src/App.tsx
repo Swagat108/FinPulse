@@ -17,6 +17,8 @@ import type { Settings, SystemHealth } from "./api/types";
 import { UploadPage } from "./pages/UploadPage";
 import { TransactionsPage } from "./pages/TransactionsPage";
 import { RecurringPage } from "./pages/RecurringPage";
+import { OverviewPage } from "./pages/OverviewPage";
+import { CashFlowPage } from "./pages/CashFlowPage";
 
 type TabId = "upload" | "overview" | "cashflow" | "transactions" | "recurring" | "whatif" | "assistant";
 
@@ -28,12 +30,12 @@ interface NavItem {
 }
 
 const NAV_ITEMS: NavItem[] = [
+  { id: "overview", label: "Overview", enabled: true },
+  { id: "cashflow", label: "Cash Flow", enabled: true },
   { id: "upload", label: "Upload & Mapping", enabled: true },
   { id: "transactions", label: "Transactions", enabled: true },
   { id: "recurring", label: "Recurring", enabled: true },
-  { id: "overview", label: "Overview", phase: "Later", enabled: false },
-  { id: "cashflow", label: "Cash Flow", phase: "Later", enabled: false },
-  { id: "whatif", label: "What-If", phase: "Later", enabled: false },
+  { id: "whatif", label: "What-If", phase: "Next", enabled: false },
   { id: "assistant", label: "Assistant", phase: "Later", enabled: false },
 ];
 
@@ -57,7 +59,7 @@ function navIcon(id: TabId) {
 }
 
 export function App() {
-  const [activeTab, setActiveTab] = useState<TabId>("upload");
+  const [activeTab, setActiveTab] = useState<TabId>("overview");
   const [health, setHealth] = useState<SystemHealth | null>(null);
   const [settings, setSettings] = useState<Settings | null>(null);
   const [loading, setLoading] = useState(true);
@@ -214,6 +216,14 @@ export function App() {
 
         {loading ? (
           <div className="empty-state">Connecting to local FinPulse engine…</div>
+        ) : activeTab === "overview" ? (
+          <OverviewPage
+            refreshKey={refreshKey}
+            txCount={health?.transactions_count ?? 0}
+            onNavigate={(tab) => setActiveTab(tab)}
+          />
+        ) : activeTab === "cashflow" ? (
+          <CashFlowPage refreshKey={refreshKey} />
         ) : activeTab === "upload" ? (
           <UploadPage
             settings={settings}
@@ -248,7 +258,7 @@ export function App() {
       <footer className="footer">
         <div className="footer-inner">
           <span>FinPulse runs locally on 127.0.0.1 with SQLite storage. No data leaves your device.</span>
-          <span>Branch: feature/recurring-detection · Income &amp; Expense Cadences</span>
+          <span>Branch: feature/dashboard · Overview &amp; Cash-Flow Projection</span>
         </div>
       </footer>
 
