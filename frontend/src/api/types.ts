@@ -261,3 +261,43 @@ export interface ForecastResponse {
   actual_history: ActualBalancePoint[];
   days: ForecastDay[];
 }
+
+export interface AlertDriver {
+  label: string;
+  date: string;
+  amount_paise: number;
+  source: string;
+  category: string;
+  is_essential: boolean;
+}
+
+export interface AlertItem {
+  code: string;
+  severity: "ok" | "range_warning" | "breach" | "negative";
+  title: string;
+  date: string;
+  day_index: number;
+  balance_paise: number;
+  message: string;
+}
+
+export interface AlertsResponse {
+  as_of_date: string;
+  start_date: string;
+  horizon_days: number;
+  method_used: string;
+  has_alert: boolean;
+  severity: "ok" | "range_warning" | "breach" | "negative";
+  safety_limit_paise: number;
+  first_breach_date: string | null;
+  first_breach_day_index: number | null;
+  first_breach_balance_paise: number | null;
+  first_range_breach_date: string | null;
+  lowest_balance_paise: number;
+  lowest_balance_date: string | null;
+  lowest_balance_day_index: number | null;
+  shortfall_below_limit_paise: number;
+  drivers: AlertDriver[];
+  summary_message: string;
+  alerts: AlertItem[];
+}

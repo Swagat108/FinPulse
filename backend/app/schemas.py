@@ -340,3 +340,43 @@ class ForecastResponse(BaseModel):
     backtest: BacktestResponse | None = None
     actual_history: list[ActualBalancePoint]
     days: list[ForecastDayResponse]
+
+
+class AlertDriver(BaseModel):
+    label: str
+    date: str
+    amount_paise: int
+    source: str
+    category: str
+    is_essential: bool
+
+
+class AlertItem(BaseModel):
+    code: str
+    severity: Literal["ok", "range_warning", "breach", "negative"]
+    title: str
+    date: str
+    day_index: int
+    balance_paise: int
+    message: str
+
+
+class AlertsResponse(BaseModel):
+    as_of_date: str
+    start_date: str
+    horizon_days: int
+    method_used: str
+    has_alert: bool
+    severity: Literal["ok", "range_warning", "breach", "negative"]
+    safety_limit_paise: int
+    first_breach_date: str | None
+    first_breach_day_index: int | None
+    first_breach_balance_paise: int | None
+    first_range_breach_date: str | None
+    lowest_balance_paise: int
+    lowest_balance_date: str | None
+    lowest_balance_day_index: int | None
+    shortfall_below_limit_paise: int
+    drivers: list[AlertDriver]
+    summary_message: str
+    alerts: list[AlertItem]
