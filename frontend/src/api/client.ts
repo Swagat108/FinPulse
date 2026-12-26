@@ -17,6 +17,8 @@ import type {
   Settings,
   SystemHealth,
   TransactionListResponse,
+  WhatIfAdjustment,
+  WhatIfResponse,
 } from "./types";
 
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
@@ -164,6 +166,17 @@ export const api = {
 
   getAlerts: (horizonDays = 30) =>
     request<AlertsResponse>(`/api/alerts?horizon_days=${horizonDays}`),
+
+  simulateWhatIf: (payload: {
+    scenario_name: string;
+    horizon_days: number;
+    adjustments: WhatIfAdjustment[];
+  }) =>
+    request<WhatIfResponse>("/api/whatif/simulate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
 
   loadDemo: (fixture: "synthetic_6m" | "deck_30day" = "synthetic_6m") =>
     request<DemoLoadResponse>("/api/demo/load", {
