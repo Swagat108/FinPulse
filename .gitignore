@@ -1,0 +1,39 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+backend/.venv/
+
+# Local SQLite databases & trained model artifacts
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+backend/.data/
+data/user/
+
+# Real user bank statements (never commit!)
+*.local.csv
+*statement*.csv
+!data/synthetic/*.csv
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+*.tsbuildinfo
+*.local
+
+# Environment & secrets
+.env
+.env.*
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db

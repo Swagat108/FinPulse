@@ -1,0 +1,164 @@
+"""Pydantic v2 schemas for FinPulse API requests and responses."""
+
+from __future__ import annotations
+
+import datetime as dt
+from typing import Literal
+
+from pydantic import BaseModel, Field, field_validator
+
+
+def _validate_iso_date(value: str) -> str:
+    try:
+        dt.date.fromisoformat(value)
+    except ValueError as exc:
+        raise ValueError("Date must be in YYYY-MM-DD format.") from exc
+    return value
+
+
+class SettingsResponse(BaseModel):
+    as_of_date: str
+    current_balance_paise: int
+    safety_limit_paise: int
+    monthly_income_paise: int
+    currency: str = "INR"
+
+
+class SettingsUpdateRequest(BaseModel):
+    as_of_date: str | None = None
+    current_balance_paise: int | None = None
+    safety_limit_paise: int | None = Field(default=None, ge=0)
+    monthly_income_paise: int | None = Field(default=None, ge=0)
+
+    @field_validator("as_of_date")
+    @classmethod
+    def check_date(cls, v: str | None) -> str | None:
+        return _validate_iso_date(v) if v is not None else None
+
+
+class PlannedItemCreate(BaseModel):
+    label: str = Field(min_length=1, max_length=120)
+    item_date: str
+    amount_paise: int
+    item_type: Literal["income", "bill", "planned_expense"]
+    category: str = Field(default="Planned", max_length=60)
+
+    @field_validator("item_date")
+    @classmethod
+    def check_item_date(cls, v: str) -> str:
+        return _validate_iso_date(v)
+
+
+class PlannedItemResponse(PlannedItemCreate):
+    id: int
+
+
+class GoalCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    target_amount_paise: int = Field(gt=0)
+    current_saved_paise: int = Field(default=0, ge=0)
+    target_date: str | None = None
+
+    @field_validator("target_date")
+    @classmethod
+    def check_target_date(cls, v: str | None) -> str | None:
+        return _validate_iso_date(v) if v is not None else None
+
+
+class GoalResponse(GoalCreate):
+    id: int
+
+
+class ColumnMapping(BaseModel):
+    date_column: str
+    description_column: str
+    amount_mode: Literal["signed", "debit_credit"]
+    amount_column: str | None = None
+    debit_column: str | None = None
+    credit_column: str | None = None
+    balance_column: str | None = None
+    header_row_index: int = Field(default=0, ge=0)
+    date_dayfirst: bool = True
+
+
+class CsvPreviewResponse(BaseModel):
+    filename: str
+    delimiter: str
+    encoding: str
+    header_row_index: int
+    headers: list[str]
+    sample_rows: list[list[str]]
+    total_data_rows: int
+    suggested_mapping: ColumnMapping
+    preamble_rows_skipped: int
+
+
+class RejectedRow(BaseModel):
+    row_number: int
+    reason: str
+    raw_preview: str
+
+
+class CsvImportResponse(BaseModel):
+    batch_id: int
+    filename: str
+    imported_as_of_date: str
+    total_rows: int
+    inserted_rows: int
+    duplicate_rows: int
+    rejected_rows: int
+    rejected_details: list[RejectedRow]
+    inferred_latest_date: str | None = None
+    inferred_latest_balance_paise: int | None = None
+
+
+class ImportBatchResponse(BaseModel):
+    id: int
+    filename: str
+    imported_as_of_date: str
+    total_rows: int
+    inserted_rows: int
+    duplicate_rows: int
+    rejected_rows: int
+
+
+class TransactionResponse(BaseModel):
+    id: int
+    tx_date: str
+    description: str
+    merchant_norm: str
+    amount_paise: int
+    balance_after_paise: int | None
+    tx_type: Literal["debit", "credit"]
+    category: str
+    category_source: Literal["none", "rule", "ml", "user"]
+    category_confidence: float | None
+    is_refund_or_transfer: bool
+    is_recurring: bool
+    needs_review: bool
+
+
+class TransactionListResponse(BaseModel):
+    total: int
+    items: list[TransactionResponse]
+
+
+class DemoLoadRequest(BaseModel):
+    fixture: Literal["synthetic_6m", "deck_30day"] = "synthetic_6m"
+    wipe_existing: bool = True
+
+
+class DemoLoadResponse(BaseModel):
+    fixture: str
+    as_of_date: str
+    inserted_rows: int
+    duplicate_rows: int
+    rejected_rows: int
+    current_balance_paise: int
+    safety_limit_paise: int
+    note: str
+
+
+class WipeResponse(BaseModel):
+    deleted_counts: dict[str, int]
+    status: str = "wiped"

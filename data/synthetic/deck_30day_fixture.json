@@ -1,0 +1,45 @@
+{
+  "name": "TechFiesta27 Slide 2 \u2014 30-Day Cash-Flow Scenario",
+  "as_of_date": "2026-11-01",
+  "horizon_days": 30,
+  "opening_balance_paise": 125000,
+  "safety_limit_paise": 500000,
+  "variable_spend_per_day_paise": 75000,
+  "variable_spend_exempt_days": [
+    1
+  ],
+  "recurring_inputs": [
+    {
+      "label": "Salary",
+      "direction": "income",
+      "amount_paise": 4500000,
+      "day_of_month": 1,
+      "date": "2026-11-01",
+      "category": "Income"
+    },
+    {
+      "label": "Rent",
+      "direction": "expense",
+      "amount_paise": -1200000,
+      "day_of_month": 2,
+      "date": "2026-11-02",
+      "category": "Rent"
+    },
+    {
+      "label": "Loan EMI",
+      "direction": "expense",
+      "amount_paise": -800000,
+      "day_of_month": 5,
+      "date": "2026-11-05",
+      "category": "EMI"
+    },
+    {
+      "label": "Utility Bills",
+      "direction": "expense",
+      "amount_paise": -300000,
+      "day_of_month": 10,
+      "date": "2026-11-10",
+      "category": "Bills"
+    }
+  ]
+}
