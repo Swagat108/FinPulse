@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { AlertCircle, CheckCircle2, Loader2, RefreshCw, Tags } from "lucide-react";
 import { api } from "../api/client";
-import type { CategorySummaryResponse, Transaction } from "../api/types";
+import type { AnomalyItem, CategorySummaryResponse, Transaction } from "../api/types";
 import { formatINR } from "../lib/money";
 
 interface TransactionsPageProps {
@@ -9,11 +9,12 @@ interface TransactionsPageProps {
   onDataChanged: () => Promise<void>;
 }
 
-type FilterView = "all" | "review" | "refund_transfer" | "user";
+type FilterView = "all" | "review" | "unusual" | "refund_transfer" | "user";
 
 export function TransactionsPage({ refreshKey, onDataChanged }: TransactionsPageProps) {
   const [summary, setSummary] = useState<CategorySummaryResponse | null>(null);
   const [transactions, setTransactions] = useState<Transaction[]>([]);
+  const [anomalyMap, setAnomalyMap] = useState<Map<number, AnomalyItem>>(new Map());
   const [total, setTotal] = useState(0);
   const [view, setView] = useState<FilterView>("all");
   const [categoryFilter, setCategoryFilter] = useState("");
@@ -28,20 +29,26 @@ export function TransactionsPage({ refreshKey, onDataChanged }: TransactionsPage
     setLoading(true);
     setError(null);
     try {
-      const [sum, list] = await Promise.all([
+      const [sum, list, ins] = await Promise.all([
         api.categorySummary(),
         api.listTransactions({
-          limit: 200,
+          limit: 500,
           search: search.trim() || undefined,
           category: categoryFilter || undefined,
           needs_review: view === "review" ? true : undefined,
           is_refund_or_transfer: view === "refund_transfer" ? true : undefined,
           category_source: view === "user" ? "user" : undefined,
         }),
+        api.getInsights(30),
       ]);
+      const aMap = new Map<number, AnomalyItem>();
+      for (const a of ins.anomalies.items) aMap.set(a.tx_id, a);
+      setAnomalyMap(aMap);
       setSummary(sum);
-      setTransactions(list.items);
-      setTotal(list.total);
+      const filteredItems =
+        view === "unusual" ? list.items.filter((tx) => aMap.has(tx.id)) : list.items;
+      setTransactions(filteredItems);
+      setTotal(view === "unusual" ? filteredItems.length : list.total);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load transactions.");
     } finally {
@@ -198,6 +205,13 @@ export function TransactionsPage({ refreshKey, onDataChanged }: TransactionsPage
             </button>
             <button
               type="button"
+              className={`btn ${view === "unusual" ? "btn-primary" : "btn-outline"}`}
+              onClick={() => setView("unusual")}
+            >
+              Unusual ({anomalyMap.size})
+            </button>
+            <button
+              type="button"
               className={`btn ${view === "refund_transfer" ? "btn-primary" : "btn-outline"}`}
               onClick={() => setView("refund_transfer")}
             >
@@ -277,14 +291,22 @@ export function TransactionsPage({ refreshKey, onDataChanged }: TransactionsPage
                       <td className="mono">{tx.tx_date}</td>
                       <td>
                         <div>{tx.description}</div>
-                        <div style={{ display: "flex", gap: "0.35rem", marginTop: "0.2rem" }}>
+                        <div style={{ display: "flex", gap: "0.35rem", marginTop: "0.2rem", flexWrap: "wrap" }}>
                           {tx.needs_review && (
                             <span className="badge badge-amber">needs review</span>
+                          )}
+                          {anomalyMap.has(tx.id) && (
+                            <span className="badge badge-amber">unusual</span>
                           )}
                           {tx.is_refund_or_transfer && (
                             <span className="badge badge-teal">not income / spend</span>
                           )}
                         </div>
+                        {anomalyMap.has(tx.id) && (
+                          <div className="field-hint" style={{ color: "#9a5704", marginTop: "0.18rem" }}>
+                            {anomalyMap.get(tx.id)?.reason}
+                          </div>
+                        )}
                       </td>
                       <td className="mono" style={{ color: "var(--text-muted)" }}>
                         {tx.merchant_norm}

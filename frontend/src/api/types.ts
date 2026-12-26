@@ -360,3 +360,55 @@ export interface WhatIfResponse {
   baseline_days: ForecastDay[];
   scenario_days: ForecastDay[];
 }
+
+export interface AnomalyItem {
+  tx_id: number;
+  tx_date: string;
+  description: string;
+  merchant_norm: string;
+  category: string;
+  amount_paise: number;
+  anomaly_score: number;
+  ratio_to_category_median: number;
+  ratio_to_overall_median: number;
+  reason: string;
+}
+
+export interface AnomaliesResponse {
+  as_of_date: string;
+  model_used: string;
+  sample_count: number;
+  fit_seconds: number;
+  flagged_count: number;
+  flagged_tx_ids: number[];
+  items: AnomalyItem[];
+  note: string;
+}
+
+export interface HealthMetric {
+  label: string;
+  value_pct: number | null;
+  status: string;
+  formula_template: string;
+  formula_evaluated: string;
+  note: string;
+}
+
+export interface HealthIndicatorsResponse {
+  as_of_date: string;
+  window_start: string;
+  window_end: string;
+  window_days: number;
+  total_income_paise: number;
+  total_expenses_paise: number;
+  net_savings_paise: number;
+  total_emi_paise: number;
+  savings_rate: HealthMetric;
+  emi_to_income_ratio: HealthMetric;
+  discretionary_breakdown: Array<{ category: string; amount_paise: number }>;
+}
+
+export interface InsightsResponse {
+  health: HealthIndicatorsResponse;
+  anomalies: AnomaliesResponse;
+}
