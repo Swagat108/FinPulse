@@ -277,3 +277,66 @@ class RecurringRuleUpdate(BaseModel):
     @classmethod
     def check_upd_date(cls, v: str | None) -> str | None:
         return _validate_iso_date(v) if v is not None else None
+
+
+class ScheduledEventResponse(BaseModel):
+    date: str
+    label: str
+    amount_paise: int
+    source: str
+    category: str
+    rule_id: int | None = None
+    is_essential: bool = False
+
+
+class ForecastDayResponse(BaseModel):
+    day_index: int
+    date: str
+    opening_balance_paise: int
+    scheduled_income_paise: int
+    scheduled_payments_paise: int
+    variable_spend_paise: int
+    closing_balance_paise: int
+    lower_balance_paise: int
+    upper_balance_paise: int
+    events: list[ScheduledEventResponse]
+
+
+class ActualBalancePoint(BaseModel):
+    date: str
+    actual_balance_paise: int
+
+
+class BacktestResponse(BaseModel):
+    origin_count: int
+    test_horizon_days: int
+    history_days: int
+    holt_winters_mae_paise: int | None
+    holt_winters_rmse_paise: int | None
+    simple_average_mae_paise: int | None
+    simple_average_rmse_paise: int | None
+    winner: str
+    elapsed_seconds: float
+    note: str
+
+
+class ForecastResponse(BaseModel):
+    as_of_date: str
+    start_date: str
+    horizon_days: int
+    opening_balance_paise: int
+    safety_limit_paise: int
+    method_used: str
+    fallback_reason: str | None
+    fit_seconds: float
+    variable_history_days: int
+    range_basis: str
+    daily_error_spread_paise: int
+    lowest_balance_paise: int
+    lowest_balance_date: str
+    ending_balance_paise: int
+    ending_lower_paise: int
+    ending_upper_paise: int
+    backtest: BacktestResponse | None = None
+    actual_history: list[ActualBalancePoint]
+    days: list[ForecastDayResponse]

@@ -6,6 +6,7 @@ import type {
   CsvImportResponse,
   CsvPreviewResponse,
   DemoLoadResponse,
+  ForecastResponse,
   GoalItem,
   ImportBatch,
   PlannedItem,
@@ -156,6 +157,9 @@ export const api = {
 
   deleteGoal: (id: number) =>
     request<{ deleted: number }>(`/api/goals/${id}`, { method: "DELETE" }),
+
+  getForecast: (horizonDays = 30) =>
+    request<ForecastResponse>(`/api/forecast?horizon_days=${horizonDays}`),
 
   loadDemo: (fixture: "synthetic_6m" | "deck_30day" = "synthetic_6m") =>
     request<DemoLoadResponse>("/api/demo/load", {
