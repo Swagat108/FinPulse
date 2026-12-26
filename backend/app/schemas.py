@@ -143,6 +143,60 @@ class TransactionListResponse(BaseModel):
     items: list[TransactionResponse]
 
 
+class CategoryUpdateRequest(BaseModel):
+    category: str = Field(min_length=1, max_length=40)
+
+
+class CategoryUpdateResponse(BaseModel):
+    tx_id: int
+    merchant_norm: str
+    category: str
+    updated_transactions: int
+    training_seconds: float
+    needs_review_count: int
+    model_trained: bool
+
+
+class CategorizeRunResponse(BaseModel):
+    total_transactions: int
+    user_overridden: int
+    rule_matched: int
+    ml_classified: int
+    needs_review_count: int
+    refund_or_transfer_count: int
+    training_seconds: float
+    sample_count: int
+    model_trained: bool
+
+
+class CategoryBreakdownItem(BaseModel):
+    category: str
+    count: int
+    debit_paise: int
+    credit_paise: int
+
+
+class ModelRunInfo(BaseModel):
+    model_name: str
+    ran_as_of_date: str
+    training_seconds: float
+    sample_count: int
+    metrics: dict
+
+
+class CategorySummaryResponse(BaseModel):
+    available_categories: list[str]
+    total_transactions: int
+    needs_review_count: int
+    user_corrected_count: int
+    rule_matched_count: int
+    ml_classified_count: int
+    refunds_transfers_count: int
+    confidence_threshold: float
+    by_category: list[CategoryBreakdownItem]
+    last_model_run: ModelRunInfo | None = None
+
+
 class DemoLoadRequest(BaseModel):
     fixture: Literal["synthetic_6m", "deck_30day"] = "synthetic_6m"
     wipe_existing: bool = True

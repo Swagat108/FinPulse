@@ -9,6 +9,7 @@ from pydantic import ValidationError
 
 from app import config, db
 from app.schemas import ColumnMapping, CsvImportResponse, CsvPreviewResponse, ImportBatchResponse
+from app.services.categorizer import categorize_all
 from app.services.csv_import import CsvImportError, import_csv_bytes, preview_csv
 
 router = APIRouter(prefix="/imports", tags=["imports"])
@@ -51,13 +52,16 @@ async def commit_csv_import(
     with db.get_conn() as conn:
         effective_as_of = as_of_date or db.get_settings(conn)["as_of_date"]
         try:
-            return import_csv_bytes(
+            result = import_csv_bytes(
                 conn,
                 raw,
                 file.filename or "upload.csv",
                 mapping,
                 as_of_date=effective_as_of,
             )
+            if result.inserted_rows > 0:
+                categorize_all(conn, as_of_date=effective_as_of)
+            return result
         except CsvImportError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
 

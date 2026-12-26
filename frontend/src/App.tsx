@@ -15,6 +15,7 @@ import {
 import { api } from "./api/client";
 import type { Settings, SystemHealth } from "./api/types";
 import { UploadPage } from "./pages/UploadPage";
+import { TransactionsPage } from "./pages/TransactionsPage";
 
 type TabId = "upload" | "overview" | "cashflow" | "transactions" | "recurring" | "whatif" | "assistant";
 
@@ -27,12 +28,12 @@ interface NavItem {
 
 const NAV_ITEMS: NavItem[] = [
   { id: "upload", label: "Upload & Mapping", enabled: true },
-  { id: "overview", label: "Overview", phase: "Phase 4", enabled: false },
-  { id: "cashflow", label: "Cash Flow", phase: "Phase 4", enabled: false },
-  { id: "transactions", label: "Transactions", phase: "Phase 2", enabled: false },
-  { id: "recurring", label: "Recurring", phase: "Phase 2", enabled: false },
-  { id: "whatif", label: "What-If", phase: "Phase 4", enabled: false },
-  { id: "assistant", label: "Assistant", phase: "Phase 6", enabled: false },
+  { id: "transactions", label: "Transactions", enabled: true },
+  { id: "overview", label: "Overview", phase: "Later", enabled: false },
+  { id: "cashflow", label: "Cash Flow", phase: "Later", enabled: false },
+  { id: "recurring", label: "Recurring", phase: "Next", enabled: false },
+  { id: "whatif", label: "What-If", phase: "Later", enabled: false },
+  { id: "assistant", label: "Assistant", phase: "Later", enabled: false },
 ];
 
 function navIcon(id: TabId) {
@@ -212,10 +213,18 @@ export function App() {
 
         {loading ? (
           <div className="empty-state">Connecting to local FinPulse engine…</div>
+        ) : activeTab === "upload" ? (
+          <UploadPage
+            settings={settings}
+            refreshKey={refreshKey}
+            onDataChanged={async () => {
+              await loadCore();
+              setRefreshKey((k) => k + 1);
+            }}
+          />
         ) : (
-          activeTab === "upload" && (
-            <UploadPage
-              settings={settings}
+          activeTab === "transactions" && (
+            <TransactionsPage
               refreshKey={refreshKey}
               onDataChanged={async () => {
                 await loadCore();
@@ -229,7 +238,7 @@ export function App() {
       <footer className="footer">
         <div className="footer-inner">
           <span>FinPulse runs locally on 127.0.0.1 with SQLite storage. No data leaves your device.</span>
-          <span>Phase 1: Scaffold, Synthetic Data &amp; CSV Import</span>
+          <span>Branch: feature/categorisation · Rules + TF-IDF &amp; Corrections</span>
         </div>
       </footer>
 

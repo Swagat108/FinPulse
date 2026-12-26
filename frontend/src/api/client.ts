@@ -1,4 +1,7 @@
 import type {
+  CategorizeRunResponse,
+  CategorySummaryResponse,
+  CategoryUpdateResponse,
   ColumnMapping,
   CsvImportResponse,
   CsvPreviewResponse,
@@ -61,14 +64,40 @@ export const api = {
 
   listBatches: () => request<ImportBatch[]>("/api/imports/batches"),
 
-  listTransactions: (params?: { limit?: number; offset?: number; search?: string }) => {
+  listTransactions: (params?: {
+    limit?: number;
+    offset?: number;
+    search?: string;
+    category?: string;
+    needs_review?: boolean;
+    is_refund_or_transfer?: boolean;
+    category_source?: string;
+  }) => {
     const qs = new URLSearchParams();
     if (params?.limit) qs.set("limit", String(params.limit));
     if (params?.offset) qs.set("offset", String(params.offset));
     if (params?.search) qs.set("search", params.search);
+    if (params?.category) qs.set("category", params.category);
+    if (params?.needs_review !== undefined) qs.set("needs_review", String(params.needs_review));
+    if (params?.is_refund_or_transfer !== undefined) {
+      qs.set("is_refund_or_transfer", String(params.is_refund_or_transfer));
+    }
+    if (params?.category_source) qs.set("category_source", params.category_source);
     const suffix = qs.toString() ? `?${qs.toString()}` : "";
     return request<TransactionListResponse>(`/api/transactions${suffix}`);
   },
+
+  categorySummary: () => request<CategorySummaryResponse>("/api/transactions/categories"),
+
+  runCategorizer: () =>
+    request<CategorizeRunResponse>("/api/transactions/categorize", { method: "POST" }),
+
+  updateTransactionCategory: (txId: number, category: string) =>
+    request<CategoryUpdateResponse>(`/api/transactions/${txId}/category`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ category }),
+    }),
 
   loadDemo: (fixture: "synthetic_6m" | "deck_30day" = "synthetic_6m") =>
     request<DemoLoadResponse>("/api/demo/load", {
