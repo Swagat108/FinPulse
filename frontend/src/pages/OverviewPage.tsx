@@ -35,7 +35,7 @@ export function OverviewPage({ refreshKey, txCount, onNavigate }: OverviewPagePr
       const [fc, al, ins, gl] = await Promise.all([
         api.getForecast(30),
         api.getAlerts(30),
-        api.getInsights(30),
+        api.getInsights(31),
         api.listGoals(),
       ]);
       setForecast(fc);

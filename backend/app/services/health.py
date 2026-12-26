@@ -22,7 +22,7 @@ def compute_health_indicators(
     conn: sqlite3.Connection,
     *,
     as_of_date: str,
-    window_days: int = 30,
+    window_days: int = 31,
 ) -> dict:
     end_dt = dt.date.fromisoformat(as_of_date)
     start_dt = end_dt - dt.timedelta(days=window_days - 1)

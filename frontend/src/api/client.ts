@@ -179,7 +179,7 @@ export const api = {
       body: JSON.stringify(payload),
     }),
 
-  getInsights: (windowDays = 30) =>
+  getInsights: (windowDays = 31) =>
     request<InsightsResponse>(`/api/insights?window_days=${windowDays}`),
 
   loadDemo: (fixture: "synthetic_6m" | "deck_30day" = "synthetic_6m") =>

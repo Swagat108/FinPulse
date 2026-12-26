@@ -39,7 +39,7 @@ export function TransactionsPage({ refreshKey, onDataChanged }: TransactionsPage
           is_refund_or_transfer: view === "refund_transfer" ? true : undefined,
           category_source: view === "user" ? "user" : undefined,
         }),
-        api.getInsights(30),
+        api.getInsights(31),
       ]);
       const aMap = new Map<number, AnomalyItem>();
       for (const a of ins.anomalies.items) aMap.set(a.tx_id, a);

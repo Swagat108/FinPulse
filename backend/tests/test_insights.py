@@ -60,7 +60,7 @@ def test_health_indicators_formulas_and_zero_income_edge_case(conn) -> None:
         VALUES ('2026-10-15', 'UPI/FOOD TEST', 'food test', -50000, 'debit', 'Food', 'h_zero_1')
         """
     )
-    empty_inc = compute_health_indicators(conn, as_of_date="2026-10-31", window_days=30)
+    empty_inc = compute_health_indicators(conn, as_of_date="2026-10-31", window_days=31)
     assert empty_inc["savings_rate"]["value_pct"] is None
     assert empty_inc["savings_rate"]["status"] == "unavailable"
     assert empty_inc["emi_to_income_ratio"]["value_pct"] is None
@@ -83,7 +83,7 @@ def test_health_indicators_formulas_and_zero_income_edge_case(conn) -> None:
         """,
         rows,
     )
-    h = compute_health_indicators(conn, as_of_date="2026-10-31", window_days=30)
+    h = compute_health_indicators(conn, as_of_date="2026-10-31", window_days=31)
     assert h["total_income_paise"] == 5000000
     assert h["total_expenses_paise"] == 2500000
     assert h["savings_rate"]["value_pct"] == 50.0
@@ -94,7 +94,7 @@ def test_health_indicators_formulas_and_zero_income_edge_case(conn) -> None:
 
 def test_insights_api_end_to_end(client: TestClient) -> None:
     client.post("/api/demo/load", json={"fixture": "synthetic_6m", "wipe_existing": True})
-    res = client.get("/api/insights?window_days=30")
+    res = client.get("/api/insights?window_days=31")
     assert res.status_code == 200
     body = res.json()
     assert body["anomalies"]["model_used"] == "isolation_forest"

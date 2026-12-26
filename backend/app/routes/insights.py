@@ -22,7 +22,7 @@ def get_anomalies(as_of_date: str | None = None) -> AnomaliesResponse:
 
 @router.get("/health", response_model=HealthIndicatorsResponse)
 def get_health_indicators(
-    window_days: int = Query(default=30, ge=7, le=365),
+    window_days: int = Query(default=31, ge=7, le=365),
     as_of_date: str | None = None,
 ) -> HealthIndicatorsResponse:
     with db.get_conn() as conn:
@@ -33,7 +33,7 @@ def get_health_indicators(
 
 @router.get("", response_model=InsightsResponse)
 def get_insights(
-    window_days: int = Query(default=30, ge=7, le=365),
+    window_days: int = Query(default=31, ge=7, le=365),
     as_of_date: str | None = None,
 ) -> InsightsResponse:
     with db.get_conn() as conn:
