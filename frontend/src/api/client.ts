@@ -1,4 +1,5 @@
 import type {
+  AlertsResponse,
   CategorizeRunResponse,
   CategorySummaryResponse,
   CategoryUpdateResponse,
@@ -160,6 +161,9 @@ export const api = {
 
   getForecast: (horizonDays = 30) =>
     request<ForecastResponse>(`/api/forecast?horizon_days=${horizonDays}`),
+
+  getAlerts: (horizonDays = 30) =>
+    request<AlertsResponse>(`/api/alerts?horizon_days=${horizonDays}`),
 
   loadDemo: (fixture: "synthetic_6m" | "deck_30day" = "synthetic_6m") =>
     request<DemoLoadResponse>("/api/demo/load", {
