@@ -6,7 +6,12 @@ import type {
   CsvImportResponse,
   CsvPreviewResponse,
   DemoLoadResponse,
+  GoalItem,
   ImportBatch,
+  PlannedItem,
+  RecurringDetectResponse,
+  RecurringListResponse,
+  RecurringRule,
   Settings,
   SystemHealth,
   TransactionListResponse,
@@ -98,6 +103,59 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ category }),
     }),
+
+  listRecurring: () => request<RecurringListResponse>("/api/recurring"),
+
+  detectRecurring: () =>
+    request<RecurringDetectResponse>("/api/recurring/detect", { method: "POST" }),
+
+  createRecurring: (payload: {
+    label: string;
+    direction: "income" | "expense";
+    cadence: "weekly" | "biweekly" | "monthly" | "quarterly";
+    typical_amount_paise: number;
+    next_expected_date: string;
+    category: string;
+  }) =>
+    request<RecurringRule>("/api/recurring", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+
+  updateRecurring: (ruleId: number, payload: { status?: "detected" | "confirmed" | "dismissed" }) =>
+    request<RecurringRule>(`/api/recurring/${ruleId}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+
+  deleteRecurring: (ruleId: number) =>
+    request<{ deleted: number }>(`/api/recurring/${ruleId}`, { method: "DELETE" }),
+
+  listPlannedItems: () => request<PlannedItem[]>("/api/planned-items"),
+
+  createPlannedItem: (payload: Omit<PlannedItem, "id">) =>
+    request<PlannedItem>("/api/planned-items", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+
+  deletePlannedItem: (id: number) =>
+    request<{ deleted: number }>(`/api/planned-items/${id}`, { method: "DELETE" }),
+
+  listGoals: () => request<GoalItem[]>("/api/goals"),
+
+  createGoal: (payload: Omit<GoalItem, "id">) =>
+    request<GoalItem>("/api/goals", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    }),
+
+  deleteGoal: (id: number) =>
+    request<{ deleted: number }>(`/api/goals/${id}`, { method: "DELETE" }),
 
   loadDemo: (fixture: "synthetic_6m" | "deck_30day" = "synthetic_6m") =>
     request<DemoLoadResponse>("/api/demo/load", {
