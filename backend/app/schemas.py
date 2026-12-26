@@ -508,3 +508,28 @@ class HealthIndicatorsResponse(BaseModel):
 class InsightsResponse(BaseModel):
     health: HealthIndicatorsResponse
     anomalies: AnomaliesResponse
+
+
+class AssistantStatusResponse(BaseModel):
+    available: bool
+    ollama_url: str
+    configured_model: str | None
+    installed_models: list[str]
+    approved_tools: list[str]
+    message: str
+
+
+class AssistantAskRequest(BaseModel):
+    question: str = Field(min_length=1, max_length=500)
+    as_of_date: str | None = None
+
+
+class AssistantAskResponse(BaseModel):
+    status: str
+    reply: str
+    tool_used: str | None
+    tool_args: dict | None
+    tool_result: dict | None
+    verification_status: str
+    blocked_numbers: list[str]
+    model_used: str | None
