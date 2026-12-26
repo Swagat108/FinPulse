@@ -198,3 +198,66 @@ export interface GoalItem {
   current_saved_paise: number;
   target_date: string | null;
 }
+
+export interface ScheduledEvent {
+  date: string;
+  label: string;
+  amount_paise: number;
+  source: string;
+  category: string;
+  rule_id: number | null;
+  is_essential: boolean;
+}
+
+export interface ForecastDay {
+  day_index: number;
+  date: string;
+  opening_balance_paise: number;
+  scheduled_income_paise: number;
+  scheduled_payments_paise: number;
+  variable_spend_paise: number;
+  closing_balance_paise: number;
+  lower_balance_paise: number;
+  upper_balance_paise: number;
+  events: ScheduledEvent[];
+}
+
+export interface ActualBalancePoint {
+  date: string;
+  actual_balance_paise: number;
+}
+
+export interface BacktestResponse {
+  origin_count: number;
+  test_horizon_days: number;
+  history_days: number;
+  holt_winters_mae_paise: number | null;
+  holt_winters_rmse_paise: number | null;
+  simple_average_mae_paise: number | null;
+  simple_average_rmse_paise: number | null;
+  winner: string;
+  elapsed_seconds: number;
+  note: string;
+}
+
+export interface ForecastResponse {
+  as_of_date: string;
+  start_date: string;
+  horizon_days: number;
+  opening_balance_paise: number;
+  safety_limit_paise: number;
+  method_used: string;
+  fallback_reason: string | null;
+  fit_seconds: number;
+  variable_history_days: number;
+  range_basis: string;
+  daily_error_spread_paise: number;
+  lowest_balance_paise: number;
+  lowest_balance_date: string;
+  ending_balance_paise: number;
+  ending_lower_paise: number;
+  ending_upper_paise: number;
+  backtest: BacktestResponse | null;
+  actual_history: ActualBalancePoint[];
+  days: ForecastDay[];
+}
