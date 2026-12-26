@@ -50,10 +50,16 @@ def test_rules_and_refund_transfer_not_income(conn, caplog: pytest.LogCaptureFix
     assert rent["category_source"] == "rule"
 
     emi = conn.execute(
-        "SELECT category, category_source FROM transactions WHERE LOWER(merchant_norm) LIKE '%emi%' LIMIT 1"
+        "SELECT category, category_source FROM transactions WHERE LOWER(merchant_norm) LIKE '%home loan emi%' LIMIT 1"
     ).fetchone()
     assert emi["category"] == "EMI"
     assert emi["category_source"] == "rule"
+
+    spotify = conn.execute(
+        "SELECT category, category_source FROM transactions WHERE LOWER(merchant_norm) LIKE '%spotify%' LIMIT 1"
+    ).fetchone()
+    assert spotify["category"] == "Subscriptions"
+    assert spotify["category_source"] == "rule"
 
     netflix = conn.execute(
         "SELECT category, category_source FROM transactions WHERE LOWER(merchant_norm) LIKE '%netflix%' LIMIT 1"

@@ -192,7 +192,7 @@ def _build_and_train_pipeline(
     pipe = Pipeline(
         [
             ("tfidf", TfidfVectorizer(ngram_range=(1, 2), min_df=1, sublinear_tf=True)),
-            ("clf", LogisticRegression(max_iter=1000, random_state=42, C=2.0)),
+            ("clf", LogisticRegression(max_iter=1000, random_state=42, alpha=0.5)),
         ]
     )
     pipe.fit(texts, labels)
