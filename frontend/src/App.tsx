@@ -19,6 +19,7 @@ import { TransactionsPage } from "./pages/TransactionsPage";
 import { RecurringPage } from "./pages/RecurringPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { CashFlowPage } from "./pages/CashFlowPage";
+import { WhatIfPage } from "./pages/WhatIfPage";
 
 type TabId = "upload" | "overview" | "cashflow" | "transactions" | "recurring" | "whatif" | "assistant";
 
@@ -35,7 +36,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: "upload", label: "Upload & Mapping", enabled: true },
   { id: "transactions", label: "Transactions", enabled: true },
   { id: "recurring", label: "Recurring", enabled: true },
-  { id: "whatif", label: "What-If", phase: "Next", enabled: false },
+  { id: "whatif", label: "What-If", enabled: true },
   { id: "assistant", label: "Assistant", phase: "Later", enabled: false },
 ];
 
@@ -241,24 +242,24 @@ export function App() {
               setRefreshKey((k) => k + 1);
             }}
           />
+        ) : activeTab === "recurring" ? (
+          <RecurringPage
+            asOfDate={settings?.as_of_date ?? health?.as_of_date ?? "2026-10-31"}
+            refreshKey={refreshKey}
+            onDataChanged={async () => {
+              await loadCore();
+              setRefreshKey((k) => k + 1);
+            }}
+          />
         ) : (
-          activeTab === "recurring" && (
-            <RecurringPage
-              asOfDate={settings?.as_of_date ?? health?.as_of_date ?? "2026-10-31"}
-              refreshKey={refreshKey}
-              onDataChanged={async () => {
-                await loadCore();
-                setRefreshKey((k) => k + 1);
-              }}
-            />
-          )
+          activeTab === "whatif" && <WhatIfPage refreshKey={refreshKey} />
         )}
       </main>
 
       <footer className="footer">
         <div className="footer-inner">
           <span>FinPulse runs locally on 127.0.0.1 with SQLite storage. No data leaves your device.</span>
-          <span>Branch: feature/dashboard · Overview &amp; Cash-Flow Projection</span>
+          <span>Branch: feature/what-if · Non-Mutating Scenario Simulator</span>
         </div>
       </footer>
 

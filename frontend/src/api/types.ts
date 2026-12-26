@@ -301,3 +301,62 @@ export interface AlertsResponse {
   summary_message: string;
   alerts: AlertItem[];
 }
+
+export interface WhatIfAdjustment {
+  type:
+    | "new_emi"
+    | "income_change"
+    | "spending_reduction"
+    | "one_time_expense"
+    | "move_payment"
+    | "cancel_payment";
+  label?: string;
+  amount_paise?: number;
+  delta_paise?: number;
+  day_of_month?: number;
+  tenure_months?: number;
+  daily_reduction_paise?: number;
+  total_reduction_paise?: number;
+  start_day?: number;
+  end_day?: number;
+  date?: string;
+  day_index?: number;
+  rule_id?: number;
+  new_date?: string;
+  new_day_index?: number;
+}
+
+export interface WhatIfResponse {
+  scenario_name: string;
+  as_of_date: string;
+  start_date: string;
+  horizon_days: number;
+  method_used: string;
+  safety_limit_paise: number;
+  mutated_database: boolean;
+  applied_notes: string[];
+  baseline_ending_balance_paise: number;
+  scenario_ending_balance_paise: number;
+  ending_delta_paise: number;
+  baseline_lowest_balance_paise: number;
+  scenario_lowest_balance_paise: number;
+  lowest_delta_paise: number;
+  baseline_alerts: {
+    has_alert: boolean;
+    severity: "ok" | "range_warning" | "breach" | "negative";
+    first_breach_date: string | null;
+    first_breach_day_index: number | null;
+    lowest_balance_paise: number;
+    summary_message: string;
+  };
+  scenario_alerts: {
+    has_alert: boolean;
+    severity: "ok" | "range_warning" | "breach" | "negative";
+    first_breach_date: string | null;
+    first_breach_day_index: number | null;
+    lowest_balance_paise: number;
+    summary_message: string;
+  };
+  baseline_days: ForecastDay[];
+  scenario_days: ForecastDay[];
+}
