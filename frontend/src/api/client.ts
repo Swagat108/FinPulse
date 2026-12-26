@@ -1,5 +1,7 @@
 import type {
   AlertsResponse,
+  AssistantAskResponse,
+  AssistantStatusResponse,
   CategorizeRunResponse,
   CategorySummaryResponse,
   CategoryUpdateResponse,
@@ -181,6 +183,15 @@ export const api = {
 
   getInsights: (windowDays = 31) =>
     request<InsightsResponse>(`/api/insights?window_days=${windowDays}`),
+
+  assistantStatus: () => request<AssistantStatusResponse>("/api/assistant/status"),
+
+  assistantAsk: (question: string) =>
+    request<AssistantAskResponse>("/api/assistant/ask", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ question }),
+    }),
 
   loadDemo: (fixture: "synthetic_6m" | "deck_30day" = "synthetic_6m") =>
     request<DemoLoadResponse>("/api/demo/load", {

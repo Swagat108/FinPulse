@@ -20,6 +20,7 @@ import { RecurringPage } from "./pages/RecurringPage";
 import { OverviewPage } from "./pages/OverviewPage";
 import { CashFlowPage } from "./pages/CashFlowPage";
 import { WhatIfPage } from "./pages/WhatIfPage";
+import { AssistantPage } from "./pages/AssistantPage";
 
 type TabId = "upload" | "overview" | "cashflow" | "transactions" | "recurring" | "whatif" | "assistant";
 
@@ -37,7 +38,7 @@ const NAV_ITEMS: NavItem[] = [
   { id: "transactions", label: "Transactions", enabled: true },
   { id: "recurring", label: "Recurring", enabled: true },
   { id: "whatif", label: "What-If", enabled: true },
-  { id: "assistant", label: "Assistant", phase: "Later", enabled: false },
+  { id: "assistant", label: "Assistant", enabled: true },
 ];
 
 function navIcon(id: TabId) {
@@ -251,15 +252,17 @@ export function App() {
               setRefreshKey((k) => k + 1);
             }}
           />
+        ) : activeTab === "whatif" ? (
+          <WhatIfPage refreshKey={refreshKey} />
         ) : (
-          activeTab === "whatif" && <WhatIfPage refreshKey={refreshKey} />
+          activeTab === "assistant" && <AssistantPage />
         )}
       </main>
 
       <footer className="footer">
         <div className="footer-inner">
           <span>FinPulse runs locally on 127.0.0.1 with SQLite storage. No data leaves your device.</span>
-          <span>Branch: feature/what-if · Non-Mutating Scenario Simulator</span>
+          <span>Branch: feature/assistant · Local Ollama + Verified Numbers</span>
         </div>
       </footer>
 
