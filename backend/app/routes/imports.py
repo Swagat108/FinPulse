@@ -11,6 +11,7 @@ from app import config, db
 from app.schemas import ColumnMapping, CsvImportResponse, CsvPreviewResponse, ImportBatchResponse
 from app.services.categorizer import categorize_all
 from app.services.csv_import import CsvImportError, import_csv_bytes, preview_csv
+from app.services.recurring import detect_recurring
 
 router = APIRouter(prefix="/imports", tags=["imports"])
 
@@ -61,6 +62,7 @@ async def commit_csv_import(
             )
             if result.inserted_rows > 0:
                 categorize_all(conn, as_of_date=effective_as_of)
+                detect_recurring(conn, as_of_date=effective_as_of)
             return result
         except CsvImportError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
