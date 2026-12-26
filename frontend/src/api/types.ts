@@ -412,3 +412,23 @@ export interface InsightsResponse {
   health: HealthIndicatorsResponse;
   anomalies: AnomaliesResponse;
 }
+
+export interface AssistantStatusResponse {
+  available: boolean;
+  ollama_url: string;
+  configured_model: string | null;
+  installed_models: string[];
+  approved_tools: string[];
+  message: string;
+}
+
+export interface AssistantAskResponse {
+  status: string;
+  reply: string;
+  tool_used: string | null;
+  tool_args: Record<string, unknown> | null;
+  tool_result: Record<string, unknown> | null;
+  verification_status: string;
+  blocked_numbers: string[];
+  model_used: string | null;
+}
