@@ -432,3 +432,33 @@ export interface AssistantAskResponse {
   blocked_numbers: string[];
   model_used: string | null;
 }
+
+export interface SmartActionItem {
+  rank: number;
+  id: string;
+  title: string;
+  description: string;
+  adjustment: WhatIfAdjustment;
+  baseline_lowest_balance_paise: number;
+  revised_lowest_balance_paise: number;
+  lowest_delta_paise: number;
+  baseline_ending_balance_paise: number;
+  revised_ending_balance_paise: number;
+  ending_delta_paise: number;
+  clears_alert: boolean;
+  revised_alert_severity: string;
+}
+
+export interface SmartActionsResponse {
+  as_of_date: string;
+  horizon_days: number;
+  shortfall_detected: boolean;
+  shortfall_below_limit_paise: number;
+  baseline_lowest_balance_paise: number;
+  baseline_ending_balance_paise: number;
+  top_discretionary_categories: Array<{ category: string; amount_paise: number }>;
+  driving_payments: AlertDriver[];
+  actions: SmartActionItem[];
+  disclaimer: string;
+  summary: string;
+}

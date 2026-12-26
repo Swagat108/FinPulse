@@ -18,6 +18,7 @@ import type {
   RecurringListResponse,
   RecurringRule,
   Settings,
+  SmartActionsResponse,
   SystemHealth,
   TransactionListResponse,
   WhatIfAdjustment,
@@ -192,6 +193,9 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ question }),
     }),
+
+  getSmartActions: (horizonDays = 30) =>
+    request<SmartActionsResponse>(`/api/actions?horizon_days=${horizonDays}`),
 
   loadDemo: (fixture: "synthetic_6m" | "deck_30day" = "synthetic_6m") =>
     request<DemoLoadResponse>("/api/demo/load", {
