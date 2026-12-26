@@ -262,7 +262,7 @@ export function App() {
       <footer className="footer">
         <div className="footer-inner">
           <span>FinPulse runs locally on 127.0.0.1 with SQLite storage. No data leaves your device.</span>
-          <span>Branch: feature/assistant · Local Ollama + Verified Numbers</span>
+          <span>FinPulse v1.0-demo · Team FinSyntax (TechFiesta&apos;27 FT-05)</span>
         </div>
       </footer>
 
