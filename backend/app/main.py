@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app import config, db
-from app.routes import alerts, assistant, demo, forecast, imports, insights, recurring, settings, system, transactions, whatif
+from app.routes import actions, alerts, assistant, demo, forecast, imports, insights, recurring, settings, system, transactions, whatif
 
 # Ensure minimal logging without dumping sensitive payloads
 logging.basicConfig(
@@ -60,4 +60,5 @@ app.include_router(alerts.router, prefix="/api")
 app.include_router(whatif.router, prefix="/api")
 app.include_router(insights.router, prefix="/api")
 app.include_router(assistant.router, prefix="/api")
+app.include_router(actions.router, prefix="/api")
 app.include_router(demo.router, prefix="/api")

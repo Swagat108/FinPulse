@@ -533,3 +533,33 @@ class AssistantAskResponse(BaseModel):
     verification_status: str
     blocked_numbers: list[str]
     model_used: str | None
+
+
+class SmartActionItem(BaseModel):
+    rank: int
+    id: str
+    title: str
+    description: str
+    adjustment: dict
+    baseline_lowest_balance_paise: int
+    revised_lowest_balance_paise: int
+    lowest_delta_paise: int
+    baseline_ending_balance_paise: int
+    revised_ending_balance_paise: int
+    ending_delta_paise: int
+    clears_alert: bool
+    revised_alert_severity: str
+
+
+class SmartActionsResponse(BaseModel):
+    as_of_date: str
+    horizon_days: int
+    shortfall_detected: bool
+    shortfall_below_limit_paise: int
+    baseline_lowest_balance_paise: int
+    baseline_ending_balance_paise: int
+    top_discretionary_categories: list[DiscretionaryItem]
+    driving_payments: list[AlertDriver]
+    actions: list[SmartActionItem]
+    disclaimer: str
+    summary: str

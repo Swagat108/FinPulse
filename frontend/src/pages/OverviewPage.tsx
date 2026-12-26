@@ -5,12 +5,13 @@ import {
   ArrowRight,
   CheckCircle2,
   HeartPulse,
+  Lightbulb,
   ShieldAlert,
   Target,
   TrendingDown,
 } from "lucide-react";
 import { api } from "../api/client";
-import type { AlertsResponse, ForecastResponse, GoalItem, InsightsResponse } from "../api/types";
+import type { AlertsResponse, ForecastResponse, GoalItem, InsightsResponse, SmartActionsResponse } from "../api/types";
 import { CashFlowChart } from "../components/CashFlowChart";
 import { formatINR } from "../lib/money";
 
@@ -24,6 +25,7 @@ export function OverviewPage({ refreshKey, txCount, onNavigate }: OverviewPagePr
   const [forecast, setForecast] = useState<ForecastResponse | null>(null);
   const [alerts, setAlerts] = useState<AlertsResponse | null>(null);
   const [insights, setInsights] = useState<InsightsResponse | null>(null);
+  const [actions, setActions] = useState<SmartActionsResponse | null>(null);
   const [goals, setGoals] = useState<GoalItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -32,15 +34,17 @@ export function OverviewPage({ refreshKey, txCount, onNavigate }: OverviewPagePr
     setLoading(true);
     setError(null);
     try {
-      const [fc, al, ins, gl] = await Promise.all([
+      const [fc, al, ins, act, gl] = await Promise.all([
         api.getForecast(30),
         api.getAlerts(30),
         api.getInsights(31),
+        api.getSmartActions(30),
         api.listGoals(),
       ]);
       setForecast(fc);
       setAlerts(al);
       setInsights(ins);
+      setActions(act);
       setGoals(gl);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load dashboard overview.");
@@ -218,6 +222,57 @@ export function OverviewPage({ refreshKey, txCount, onNavigate }: OverviewPagePr
       </section>
 
       {/* Cash-Flow Chart Preview */}
+      {actions && actions.shortfall_detected && actions.actions.length > 0 && (
+        <section className="card">
+          <div className="card-header">
+            <div>
+              <h2 className="card-title">
+                <Lightbulb size={20} color="var(--teal)" />
+                Smart Action Suggestions (Ranked by Lowest Balance)
+              </h2>
+              <p className="card-subtitle">
+                {actions.summary} <strong>{actions.disclaimer}</strong>
+              </p>
+            </div>
+          </div>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Rank</th>
+                  <th>Simulated Action</th>
+                  <th className="num">Revised Low (Est.)</th>
+                  <th className="num">Change</th>
+                  <th>Alert Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                {actions.actions.map((act) => (
+                  <tr key={act.id}>
+                    <td className="mono"><strong>#{act.rank}</strong></td>
+                    <td>
+                      <strong>{act.title}</strong>
+                      <div className="field-hint">{act.description}</div>
+                    </td>
+                    <td className={`num ${act.revised_lowest_balance_paise < alerts.safety_limit_paise ? "amount-debit" : "amount-credit"}`}>
+                      {formatINR(act.revised_lowest_balance_paise)}
+                    </td>
+                    <td className="num amount-credit">
+                      {formatINR(act.lowest_delta_paise, { showPlus: true })}
+                    </td>
+                    <td>
+                      <span className={`badge ${act.clears_alert ? "badge-teal" : "badge-amber"}`}>
+                        {act.clears_alert ? "clears alert" : act.revised_alert_severity}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      )}
+
       <section className="card">
         <div className="card-header">
           <div>
