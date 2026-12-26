@@ -1,4 +1,4 @@
-﻿# FinPulse — One-Command Local Windows Launcher
+# FinPulse — One-Command Local Windows Launcher
 # Binds backend (127.0.0.1:8000) and frontend (127.0.0.1:5173) strictly locally.
 # Usage: powershell -ExecutionPolicy Bypass -File scripts/start_windows.ps1
 
