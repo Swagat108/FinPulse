@@ -148,3 +148,53 @@ export interface CategoryUpdateResponse {
   needs_review_count: number;
   model_trained: boolean;
 }
+
+export interface RecurringRule {
+  id: number;
+  label: string;
+  merchant_norm: string;
+  direction: "income" | "expense";
+  cadence: "weekly" | "biweekly" | "monthly" | "quarterly";
+  typical_amount_paise: number;
+  day_of_month: number | null;
+  next_expected_date: string | null;
+  status: "detected" | "confirmed" | "dismissed";
+  is_manual: boolean;
+  category: string;
+  is_upcoming: boolean;
+}
+
+export interface RecurringListResponse {
+  as_of_date: string;
+  rules: RecurringRule[];
+  active_monthly_income_paise: number;
+  active_monthly_expense_paise: number;
+  confirmed_count: number;
+  detected_count: number;
+  dismissed_count: number;
+}
+
+export interface RecurringDetectResponse {
+  detected_new: number;
+  updated_existing: number;
+  preserved_user_rules: number;
+  total_active_rules: number;
+  linked_transactions: number;
+}
+
+export interface PlannedItem {
+  id: number;
+  label: string;
+  item_date: string;
+  amount_paise: number;
+  item_type: "income" | "bill" | "planned_expense";
+  category: string;
+}
+
+export interface GoalItem {
+  id: number;
+  name: string;
+  target_amount_paise: number;
+  current_saved_paise: number;
+  target_date: string | null;
+}

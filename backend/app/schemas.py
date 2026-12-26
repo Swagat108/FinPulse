@@ -216,3 +216,64 @@ class DemoLoadResponse(BaseModel):
 class WipeResponse(BaseModel):
     deleted_counts: dict[str, int]
     status: str = "wiped"
+
+
+class RecurringRuleResponse(BaseModel):
+    id: int
+    label: str
+    merchant_norm: str
+    direction: Literal["income", "expense"]
+    cadence: Literal["weekly", "biweekly", "monthly", "quarterly"]
+    typical_amount_paise: int
+    day_of_month: int | None
+    next_expected_date: str | None
+    status: Literal["detected", "confirmed", "dismissed"]
+    is_manual: bool
+    category: str
+    is_upcoming: bool
+
+
+class RecurringListResponse(BaseModel):
+    as_of_date: str
+    rules: list[RecurringRuleResponse]
+    active_monthly_income_paise: int
+    active_monthly_expense_paise: int
+    confirmed_count: int
+    detected_count: int
+    dismissed_count: int
+
+
+class RecurringDetectResponse(BaseModel):
+    detected_new: int
+    updated_existing: int
+    preserved_user_rules: int
+    total_active_rules: int
+    linked_transactions: int
+
+
+class RecurringRuleCreate(BaseModel):
+    label: str = Field(min_length=1, max_length=100)
+    direction: Literal["income", "expense"]
+    cadence: Literal["weekly", "biweekly", "monthly", "quarterly"]
+    typical_amount_paise: int = Field(gt=0)
+    next_expected_date: str
+    category: str = Field(default="Bills", max_length=40)
+    day_of_month: int | None = Field(default=None, ge=1, le=31)
+
+    @field_validator("next_expected_date")
+    @classmethod
+    def check_next_date(cls, v: str) -> str:
+        return _validate_iso_date(v)
+
+
+class RecurringRuleUpdate(BaseModel):
+    status: Literal["detected", "confirmed", "dismissed"] | None = None
+    label: str | None = Field(default=None, min_length=1, max_length=100)
+    typical_amount_paise: int | None = Field(default=None, gt=0)
+    next_expected_date: str | None = None
+    category: str | None = Field(default=None, max_length=40)
+
+    @field_validator("next_expected_date")
+    @classmethod
+    def check_upd_date(cls, v: str | None) -> str | None:
+        return _validate_iso_date(v) if v is not None else None

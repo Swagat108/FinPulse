@@ -14,6 +14,7 @@ from app import config, db
 from app.schemas import ColumnMapping, DemoLoadResponse
 from app.services.categorizer import categorize_all
 from app.services.csv_import import import_csv_bytes, normalize_merchant
+from app.services.recurring import detect_recurring
 
 
 def _fixture_dir() -> Path:
@@ -49,6 +50,7 @@ def load_demo_fixture(
         as_of = "2026-10-31"
         result = import_csv_bytes(conn, raw_bytes, csv_path.name, mapping, as_of_date=as_of)
         categorize_all(conn, as_of_date=as_of)
+        detect_recurring(conn, as_of_date=as_of)
 
         current_balance = result.inferred_latest_balance_paise or 0
         db.update_settings(

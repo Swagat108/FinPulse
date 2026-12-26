@@ -16,6 +16,7 @@ import { api } from "./api/client";
 import type { Settings, SystemHealth } from "./api/types";
 import { UploadPage } from "./pages/UploadPage";
 import { TransactionsPage } from "./pages/TransactionsPage";
+import { RecurringPage } from "./pages/RecurringPage";
 
 type TabId = "upload" | "overview" | "cashflow" | "transactions" | "recurring" | "whatif" | "assistant";
 
@@ -29,9 +30,9 @@ interface NavItem {
 const NAV_ITEMS: NavItem[] = [
   { id: "upload", label: "Upload & Mapping", enabled: true },
   { id: "transactions", label: "Transactions", enabled: true },
+  { id: "recurring", label: "Recurring", enabled: true },
   { id: "overview", label: "Overview", phase: "Later", enabled: false },
   { id: "cashflow", label: "Cash Flow", phase: "Later", enabled: false },
-  { id: "recurring", label: "Recurring", phase: "Next", enabled: false },
   { id: "whatif", label: "What-If", phase: "Later", enabled: false },
   { id: "assistant", label: "Assistant", phase: "Later", enabled: false },
 ];
@@ -222,9 +223,18 @@ export function App() {
               setRefreshKey((k) => k + 1);
             }}
           />
+        ) : activeTab === "transactions" ? (
+          <TransactionsPage
+            refreshKey={refreshKey}
+            onDataChanged={async () => {
+              await loadCore();
+              setRefreshKey((k) => k + 1);
+            }}
+          />
         ) : (
-          activeTab === "transactions" && (
-            <TransactionsPage
+          activeTab === "recurring" && (
+            <RecurringPage
+              asOfDate={settings?.as_of_date ?? health?.as_of_date ?? "2026-10-31"}
               refreshKey={refreshKey}
               onDataChanged={async () => {
                 await loadCore();
@@ -238,7 +248,7 @@ export function App() {
       <footer className="footer">
         <div className="footer-inner">
           <span>FinPulse runs locally on 127.0.0.1 with SQLite storage. No data leaves your device.</span>
-          <span>Branch: feature/categorisation · Rules + TF-IDF &amp; Corrections</span>
+          <span>Branch: feature/recurring-detection · Income &amp; Expense Cadences</span>
         </div>
       </footer>
 
