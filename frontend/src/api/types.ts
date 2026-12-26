@@ -98,3 +98,53 @@ export interface DemoLoadResponse {
   safety_limit_paise: number;
   note: string;
 }
+
+export interface CategoryBreakdownItem {
+  category: string;
+  count: number;
+  debit_paise: number;
+  credit_paise: number;
+}
+
+export interface ModelRunInfo {
+  model_name: string;
+  ran_as_of_date: string;
+  training_seconds: number;
+  sample_count: number;
+  metrics: Record<string, unknown>;
+}
+
+export interface CategorySummaryResponse {
+  available_categories: string[];
+  total_transactions: number;
+  needs_review_count: number;
+  user_corrected_count: number;
+  rule_matched_count: number;
+  ml_classified_count: number;
+  refunds_transfers_count: number;
+  confidence_threshold: number;
+  by_category: CategoryBreakdownItem[];
+  last_model_run: ModelRunInfo | null;
+}
+
+export interface CategorizeRunResponse {
+  total_transactions: number;
+  user_overridden: number;
+  rule_matched: number;
+  ml_classified: number;
+  needs_review_count: number;
+  refund_or_transfer_count: number;
+  training_seconds: number;
+  sample_count: number;
+  model_trained: boolean;
+}
+
+export interface CategoryUpdateResponse {
+  tx_id: number;
+  merchant_norm: string;
+  category: string;
+  updated_transactions: number;
+  training_seconds: number;
+  needs_review_count: number;
+  model_trained: boolean;
+}
