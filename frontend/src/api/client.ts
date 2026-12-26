@@ -10,6 +10,7 @@ import type {
   ForecastResponse,
   GoalItem,
   ImportBatch,
+  InsightsResponse,
   PlannedItem,
   RecurringDetectResponse,
   RecurringListResponse,
@@ -177,6 +178,9 @@ export const api = {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     }),
+
+  getInsights: (windowDays = 31) =>
+    request<InsightsResponse>(`/api/insights?window_days=${windowDays}`),
 
   loadDemo: (fixture: "synthetic_6m" | "deck_30day" = "synthetic_6m") =>
     request<DemoLoadResponse>("/api/demo/load", {

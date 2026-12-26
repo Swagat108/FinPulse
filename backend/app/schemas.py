@@ -451,3 +451,60 @@ class WhatIfResponse(BaseModel):
     scenario_alerts: WhatIfAlertSubset
     baseline_days: list[ForecastDayResponse]
     scenario_days: list[ForecastDayResponse]
+
+
+class AnomalyItem(BaseModel):
+    tx_id: int
+    tx_date: str
+    description: str
+    merchant_norm: str
+    category: str
+    amount_paise: int
+    anomaly_score: float
+    ratio_to_category_median: float
+    ratio_to_overall_median: float
+    reason: str
+
+
+class AnomaliesResponse(BaseModel):
+    as_of_date: str
+    model_used: str
+    sample_count: int
+    fit_seconds: float
+    flagged_count: int
+    flagged_tx_ids: list[int]
+    items: list[AnomalyItem]
+    note: str
+
+
+class HealthMetric(BaseModel):
+    label: str
+    value_pct: float | None
+    status: str
+    formula_template: str
+    formula_evaluated: str
+    note: str
+
+
+class DiscretionaryItem(BaseModel):
+    category: str
+    amount_paise: int
+
+
+class HealthIndicatorsResponse(BaseModel):
+    as_of_date: str
+    window_start: str
+    window_end: str
+    window_days: int
+    total_income_paise: int
+    total_expenses_paise: int
+    net_savings_paise: int
+    total_emi_paise: int
+    savings_rate: HealthMetric
+    emi_to_income_ratio: HealthMetric
+    discretionary_breakdown: list[DiscretionaryItem]
+
+
+class InsightsResponse(BaseModel):
+    health: HealthIndicatorsResponse
+    anomalies: AnomaliesResponse

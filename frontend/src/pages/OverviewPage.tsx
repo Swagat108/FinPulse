@@ -4,12 +4,13 @@ import {
   AlertTriangle,
   ArrowRight,
   CheckCircle2,
+  HeartPulse,
   ShieldAlert,
   Target,
   TrendingDown,
 } from "lucide-react";
 import { api } from "../api/client";
-import type { AlertsResponse, ForecastResponse, GoalItem } from "../api/types";
+import type { AlertsResponse, ForecastResponse, GoalItem, InsightsResponse } from "../api/types";
 import { CashFlowChart } from "../components/CashFlowChart";
 import { formatINR } from "../lib/money";
 
@@ -22,6 +23,7 @@ interface OverviewPageProps {
 export function OverviewPage({ refreshKey, txCount, onNavigate }: OverviewPageProps) {
   const [forecast, setForecast] = useState<ForecastResponse | null>(null);
   const [alerts, setAlerts] = useState<AlertsResponse | null>(null);
+  const [insights, setInsights] = useState<InsightsResponse | null>(null);
   const [goals, setGoals] = useState<GoalItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -30,13 +32,15 @@ export function OverviewPage({ refreshKey, txCount, onNavigate }: OverviewPagePr
     setLoading(true);
     setError(null);
     try {
-      const [fc, al, gl] = await Promise.all([
+      const [fc, al, ins, gl] = await Promise.all([
         api.getForecast(30),
         api.getAlerts(30),
+        api.getInsights(31),
         api.listGoals(),
       ]);
       setForecast(fc);
       setAlerts(al);
+      setInsights(ins);
       setGoals(gl);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Could not load dashboard overview.");
@@ -331,12 +335,110 @@ export function OverviewPage({ refreshKey, txCount, onNavigate }: OverviewPagePr
           <div className="card-header">
             <div>
               <h3 className="card-title">
-                <Target size={18} />
-                Financial Goals &amp; Health
+                <HeartPulse size={18} />
+                Financial Health Indicators
               </h3>
               <p className="card-subtitle">
-                Savings rate, EMI-to-income ratio, and anomaly flags arrive in <code>feature/insights</code>.
+                {insights ? `${insights.health.window_start} to ${insights.health.window_end} (${insights.health.window_days}d) · Informational, not advice.` : "Window totals excluding refunds & transfers."}
               </p>
+            </div>
+          </div>
+          {insights ? (
+            <div style={{ display: "flex", flexDirection: "column", gap: "0.75rem" }}>
+              {[insights.health.savings_rate, insights.health.emi_to_income_ratio].map((m) => (
+                <div key={m.label} className="kpi">
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
+                    <span className="kpi-label">{m.label}</span>
+                    <span
+                      className={`badge ${
+                        m.status === "healthy"
+                          ? "badge-teal"
+                          : m.status === "moderate" || m.status === "high" || m.status === "negative"
+                          ? "badge-amber"
+                          : ""
+                      }`}
+                    >
+                      {m.status}
+                    </span>
+                  </div>
+                  <div
+                    className={`kpi-value ${
+                      m.status === "healthy"
+                        ? "positive"
+                        : m.status === "negative" || m.status === "high"
+                        ? "danger"
+                        : m.status === "moderate"
+                        ? "amber"
+                        : ""
+                    }`}
+                  >
+                    {m.value_pct !== null ? `${m.value_pct.toFixed(2)}%` : "N/A"}
+                  </div>
+                  <div className="mono" style={{ fontSize: "0.8rem", color: "var(--text-muted)", marginTop: "0.2rem" }}>
+                    {m.formula_evaluated}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">No health data yet.</div>
+          )}
+        </section>
+      </div>
+
+      {/* Unusual Spending (Isolation Forest) & Goals */}
+      <div className="grid-2">
+        <section className="card">
+          <div className="card-header">
+            <div>
+              <h3 className="card-title">
+                <AlertTriangle size={18} color="var(--amber)" />
+                Unusual Spending (Isolation Forest)
+              </h3>
+              <p className="card-subtitle">
+                {insights?.anomalies.note ?? "Flags unusual variable debits with plain-language reasons."}
+              </p>
+            </div>
+            <button type="button" className="btn btn-outline" onClick={() => onNavigate("transactions")}>
+              Review in Transactions
+            </button>
+          </div>
+          {insights && insights.anomalies.items.length > 0 ? (
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Description &amp; Reason</th>
+                    <th className="num">Amount</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {insights.anomalies.items.slice(0, 5).map((item) => (
+                    <tr key={item.tx_id}>
+                      <td className="mono">{item.tx_date}</td>
+                      <td>
+                        <strong>{item.description}</strong>
+                        <div className="field-hint">{item.reason}</div>
+                      </td>
+                      <td className="num amount-debit">{formatINR(item.amount_paise)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <div className="empty-state">No unusual spending flagged.</div>
+          )}
+        </section>
+
+        <section className="card">
+          <div className="card-header">
+            <div>
+              <h3 className="card-title">
+                <Target size={18} />
+                Financial Goals
+              </h3>
             </div>
             <button type="button" className="btn btn-outline" onClick={() => onNavigate("recurring")}>
               Manage Goals
