@@ -1,0 +1,15 @@
+{
+  "name": "finpulse",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Offline-first personal financial health & cash-flow copilot (Team FinSyntax, TechFiesta'27 FT-05)",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "node scripts/dev.mjs",
+    "build": "npm --prefix frontend run build",
+    "test": "node scripts/test.mjs"
+  }
+}

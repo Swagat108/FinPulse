@@ -31,7 +31,7 @@ export function AssistantPage() {
       .catch(() => {
         setStatus({
           available: false,
-          ollama_url: "http://127.0.0.1:11434",
+          ollama_url: "",
           configured_model: null,
           installed_models: [],
           approved_tools: [],
