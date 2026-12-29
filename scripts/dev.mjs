@@ -1,5 +1,6 @@
 import { spawn } from "node:child_process";
 import fs from "node:fs";
+import http from "node:http";
 import readline from "node:readline";
 import {
   BACKEND_DIR,
@@ -29,6 +30,35 @@ function pipeWithLabel(stream, tag, outStream) {
   const rl = readline.createInterface({ input: stream, crlfDelay: Infinity });
   rl.on("line", (line) => {
     outStream.write(`${tag} ${line}\n`);
+  });
+}
+
+function waitForBackend(host, port, timeoutMs = 30000) {
+  const deadline = Date.now() + timeoutMs;
+  return new Promise((resolve) => {
+    const attempt = () => {
+      const req = http.get({ host, port, path: "/api/health", timeout: 1000 }, (res) => {
+        res.resume();
+        if (res.statusCode && res.statusCode >= 200 && res.statusCode < 500) {
+          resolve(true);
+          return;
+        }
+        retry();
+      });
+      req.on("error", retry);
+      req.on("timeout", () => {
+        req.destroy();
+        retry();
+      });
+    };
+    const retry = () => {
+      if (Date.now() >= deadline) {
+        resolve(false);
+        return;
+      }
+      setTimeout(attempt, 250);
+    };
+    attempt();
   });
 }
 
@@ -104,22 +134,10 @@ async function main() {
     }
   );
 
-  // Start Vite directly via Node (avoids cmd.exe wrapping issues on Windows)
-  const frontendProc = spawn(
-    process.execPath,
-    [VITE_BIN, "--host", HOST, "--port", String(FRONTEND_PORT)],
-    {
-      ...spawnOpts,
-      cwd: FRONTEND_DIR,
-      env: { ...process.env },
-    }
-  );
-
   pipeWithLabel(backendProc.stdout, TAG_BACKEND, process.stdout);
   pipeWithLabel(backendProc.stderr, TAG_BACKEND, process.stderr);
-  pipeWithLabel(frontendProc.stdout, TAG_FRONTEND, process.stdout);
-  pipeWithLabel(frontendProc.stderr, TAG_FRONTEND, process.stderr);
 
+  let frontendProc = null;
   let shuttingDown = false;
   const shutdown = (reason, exitCode = 0) => {
     if (shuttingDown) return;
@@ -146,15 +164,37 @@ async function main() {
     shutdown("Backend failed to start", 1);
   });
 
-  frontendProc.on("error", (err) => {
-    console.error(`${TAG_FRONTEND} ERROR: Failed to start frontend: ${err.message}`);
-    shutdown("Frontend failed to start", 1);
-  });
-
   backendProc.on("exit", (code, signal) => {
     if (shuttingDown) return;
     console.error(`${TAG_BACKEND} Exited unexpectedly (code=${code}, signal=${signal}).`);
     shutdown("Backend stopped", code && code !== 0 ? code : 1);
+  });
+
+  // Wait briefly for FastAPI to finish importing & open port 8000 before starting Vite
+  // so opening the dashboard right away never hits transient proxy ECONNREFUSED errors.
+  const ready = await waitForBackend(HOST, BACKEND_PORT, 30000);
+  if (shuttingDown) return;
+  if (!ready) {
+    console.warn(`${TAG_MAIN} Backend took longer than 30s to respond on /api/health; starting frontend anyway.`);
+  }
+
+  // Start Vite directly via Node (avoids cmd.exe wrapping issues on Windows)
+  frontendProc = spawn(
+    process.execPath,
+    [VITE_BIN, "--host", HOST, "--port", String(FRONTEND_PORT)],
+    {
+      ...spawnOpts,
+      cwd: FRONTEND_DIR,
+      env: { ...process.env },
+    }
+  );
+
+  pipeWithLabel(frontendProc.stdout, TAG_FRONTEND, process.stdout);
+  pipeWithLabel(frontendProc.stderr, TAG_FRONTEND, process.stderr);
+
+  frontendProc.on("error", (err) => {
+    console.error(`${TAG_FRONTEND} ERROR: Failed to start frontend: ${err.message}`);
+    shutdown("Frontend failed to start", 1);
   });
 
   frontendProc.on("exit", (code, signal) => {
