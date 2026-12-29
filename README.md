@@ -8,44 +8,46 @@ FinPulse runs **100% locally** on your device with zero cloud APIs, zero analyti
 
 ---
 
-## Quick Start (Fresh Clone on Windows)
+## Quick Start (Fresh Clone — Windows, macOS & Linux)
 
 ### Prerequisites
+- **Node.js 18+** and **npm** (tested on **v22.17.1** / **npm 10.9.2**)
 - **Python 3.11+** (tested on **3.12.10**)
-- **Node.js 20+** and **npm** (tested on **v22.17.1** / **npm 10.9.2**)
-- *(Optional)* **Ollama** running locally on `http://127.0.0.1:11434` for natural-language Q&A. FinPulse works completely offline without Ollama.
+- *(Optional)* **Ollama** running locally on `http://127.0.0.1:11434` for natural-language Q&A. FinPulse starts and works completely offline without Ollama.
 
-### 1. Backend Setup
-```powershell
-python -m venv backend\.venv
-backend\.venv\Scripts\pip install -r backend\requirements.txt
-```
-
-### 2. Generate Synthetic Demo Datasets (Seed 42)
-```powershell
-backend\.venv\Scripts\python scripts\generate_synthetic.py --seed 42
-```
-
-### 3. Frontend Setup
-```powershell
-cd frontend
+### 1. Setup (One-Time)
+From the project root (works in PowerShell, CMD, macOS Terminal, and Linux shell — no manual venv activation needed):
+```bash
 npm install
-npm run build
-cd ..
+npm run setup
 ```
+`npm run setup` automatically:
+1. Creates `backend/.venv` using Python 3.11+ (if missing)
+2. Installs Python dependencies from `backend/requirements.txt`
+3. Generates seeded synthetic demo CSVs (`seed=42`) if missing
+4. Installs frontend npm packages inside `frontend/`
 
-### 4. Start FinPulse (One Command)
-```powershell
-powershell -ExecutionPolicy Bypass -File scripts\start_windows.ps1
+### 2. Run Both Servers With One Command
+```bash
+npm run dev
 ```
+- Starts **FastAPI** (`http://127.0.0.1:8000`) and **Vite** (`http://127.0.0.1:5173`) together with labelled logs (`[backend ]` and `[frontend]`).
+- Automatically creates the SQLite database and tables if missing (existing data is never overwritten).
+- Frontend communicates with the backend strictly through the **Vite `/api` proxy** — no hard-coded API URLs.
+- Press **`Ctrl+C`** once to stop both servers cleanly.
+- Prints clear instructions if setup has not been run, Python/Node is missing, or port `8000` / `5173` is already busy.
+
+### 3. Open the App
 - **Dashboard:** `http://127.0.0.1:5173`
 - **API Docs:** `http://127.0.0.1:8000/docs`
 
-### 5. Run Full Automated Tests
-```powershell
-$env:PYTHONPATH="backend"
-backend\.venv\Scripts\pytest.exe backend\tests -v
+### 4. Run Tests & Production Build
+```bash
+npm test
+npm run build
 ```
+
+> **Windows note:** You can still use `powershell -ExecutionPolicy Bypass -File scripts\start_windows.ps1` if preferred, though `npm run dev` is recommended because it streams labelled logs in one terminal and stops both servers on `Ctrl+C`.
 
 ---
 

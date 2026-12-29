@@ -129,7 +129,12 @@ def test_synthetic_generator_is_deterministic(tmp_path: Path) -> None:
 
 def test_required_release_docs_and_launcher_exist() -> None:
     for rel in (
+        "package.json",
         "README.md",
+        "scripts/setup.mjs",
+        "scripts/dev.mjs",
+        "scripts/test.mjs",
+        "scripts/lib/env.mjs",
         "scripts/start_windows.ps1",
         "docs/LICENSES.md",
         "docs/DEMO_SCRIPT.md",
@@ -137,3 +142,31 @@ def test_required_release_docs_and_launcher_exist() -> None:
         "docs/FinPulse_TechFiesta27_Presentation.pptx",
     ):
         assert (PROJECT_ROOT / rel).exists(), f"Missing release artifact: {rel}"
+
+
+def test_frontend_uses_relative_proxy_no_hardcoded_urls() -> None:
+    violations: list[str] = []
+    for path in (PROJECT_ROOT / "frontend" / "src").rglob("*"):
+        if path.is_file() and path.suffix in (".ts", ".tsx", ".css"):
+            text = path.read_text(encoding="utf-8")
+            for line_no, line in enumerate(text.splitlines(), start=1):
+                if _URL_RE.search(line):
+                    violations.append(f"{path.relative_to(PROJECT_ROOT)}:{line_no} -> {line.strip()}")
+    assert not violations, f"Hard-coded URLs found in frontend/src/: {violations}"
+
+
+def test_init_db_auto_creates_and_never_overwrites_existing_data(tmp_path: Path) -> None:
+    db_path = tmp_path / "auto_init.db"
+    assert not db_path.exists()
+    db.init_db(db_path)
+    assert db_path.exists()
+
+    with db.get_conn(db_path) as c:
+        db.update_settings(c, as_of_date="2026-09-15", current_balance_paise=777777)
+
+    # Calling init_db again must preserve existing user settings
+    db.init_db(db_path)
+    with db.get_conn(db_path) as c:
+        settings = db.get_settings(c)
+        assert settings["as_of_date"] == "2026-09-15"
+        assert settings["current_balance_paise"] == 777777
